@@ -295,12 +295,12 @@ def _macro_section(macro: dict) -> str:
             cls, lbl = "b-flat", "⚠ stale"
         color = {"b-late": "var(--bad)", "b-early": "var(--good)",
                  "b-mid": "var(--accent)"}.get(cls, "var(--muted)")
-        dec = 0 if i["unit"] in ("/mo", "% of income", "ratio") else 1
+        dec = 2 if i["key"] == "cash" else 0 if i["unit"] in ("/mo", "% of income", "ratio") else 1
         vals = [v for _, v in i["series"]]
         xl = [lab.split("-")[0] for lab, _ in i["series"]]   # year labels
         chart = _line_chart("", [{"name": i["label"], "values": vals, "color": color}],
                             xl, decimals=dec, max_xlabels=8)
-        cur = f'{i["current"]:,.1f}' if dec else f'{int(i["current"]):,}'
+        cur = f'{i["current"]:,.{dec}f}' if dec else f'{int(i["current"]):,}'
         vote = "" if i["vote"] else ' <span class="sub2">(context, not counted)</span>'
         cards += f'''<div class="panel macro-card">
           <div class="macro-h"><div><div class="macro-name">{i["label"]}</div>
