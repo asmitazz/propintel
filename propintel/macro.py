@@ -649,11 +649,16 @@ def build_macro() -> dict:
             f"It's a low <b>~{cur:.1f}%</b> right now and <b>{move}</b> versus a year ago.",
             votes=False, series_n=40)
 
-    # Staleness: any indicator trailing the freshest by >~3 months is badged and drops its vote.
+    # Staleness: any indicator trailing the freshest by >3 calendar months is badged and drops
+    # its vote. Measured in whole months, not raw days: the cash target is a DAILY series whose
+    # last point is "today", so a day-based gap would wrongly flag monthly series (e.g. AFSA
+    # insolvencies at its normal ~2-month publication lag) as stale.
     if inds:
-        freshest = max(i["last_dt"] for i in inds)
+        def _ym(d):
+            return d.year * 12 + d.month
+        freshest = max(_ym(i["last_dt"]) for i in inds)
         for i in inds:
-            i["stale"] = (freshest - i["last_dt"]).days > 95
+            i["stale"] = freshest - _ym(i["last_dt"]) > 3
             if i["stale"]:
                 i["vote"] = False
             i.pop("last_dt", None)
